@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Campus Life Planner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="Campus Life Planner: tasks, events, tags, durations, search." />
+
+  <!-- Poppins font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header role="banner" class="site-header hero">
+    <h1 class="hero-title">Campus Life Planner</h1>
+    <p class="hero-subtitle">
+      A tool designed to help you plan tasks, events, and study sessions all in one place, making it fast and accessible to plan your campus life!
+    </p>
+    <div class="hero-ctas">
+      <a href="#add" class="btn">Add a Record</a>
+      <a href="#records" class="btn btn-outline">View Records</a>
+    </div>
+  </header>
+
+  <nav aria-label="Primary" class="site-nav">
+    <ul class="nav-list">
+      <li><a href="#about" aria-current="page">About</a></li>
+      <li><a href="#dashboard">Dashboard</a></li>
+      <li><a href="#records">Records</a></li>
+      <li><a href="#add">Add / Edit</a></li>
+      <li><a href="#settings">Settings</a></li>
+    </ul>
+  </nav>
+
+  <div class="live-regions">
+    <div id="status" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="alert" role="alert" aria-live="assertive" aria-atomic="true"></div>
+  </div>
+
+  <main id="main" role="main" class="container">
+    <section id="about" aria-labelledby="about-h" class="card">
+      <h2 id="about-h">About</h2>
+      <p>
+        This Campus Life Planner tracks tasks and events by title, due date, duration, and tag.
+        It’s mobile-first, keyboard-friendly, and stores data locally in your browser.
+      </p>
+      <ul>
+        <li>GitHub: <a href="#" rel="noopener">your-link</a></li>
+        <li>Email: <a href="mailto:you@example.com">you@example.com</a></li>
+      </ul>
+    </section>
+
+    <section id="dashboard" aria-labelledby="dash-h" class="card">
+      <h2 id="dash-h">Dashboard</h2>
+      <div class="stats-grid" role="list" aria-label="Key performance indicators">
+        <div class="stat" role="listitem"><div class="label">Total Records</div><div class="value" id="stat-total">—</div></div>
+        <div class="stat" role="listitem"><div class="label">Total Duration</div><div class="value" id="stat-mins">—</div></div>
+        <div class="stat" role="listitem"><div class="label">Top Tag</div><div class="value" id="stat-top">—</div></div>
+        <div class="stat" role="listitem"><div class="label">Last 7 Days</div><div class="value" id="stat-trend">—</div></div>
+      </div>
+      <div class="cap-row">
+        <label for="cap">Weekly Target (minutes)</label>
+        <input id="cap" type="number" min="0" step="1" />
+        <button id="applyCap" type="button" class="btn">Apply Target</button>
+      </div>
+    </section>
+
+    <section id="records" aria-labelledby="records-h" class="card">
+      <h2 id="records-h">Records</h2>
+
+      <form id="searchForm" class="search-row" novalidate>
+        <div class="field">
+          <label for="pattern">Live Regex Search</label>
+          <input id="pattern" name="pattern" type="text" placeholder="e.g. ^@tag:study|\\b\\d{2}:\\d{2}\\b" />
+        </div>
+        <div class="field">
+          <label for="flags">Flags</label>
+          <input id="flags" name="flags" type="text" value="i" aria-describedby="flags-help" />
+          <small id="flags-help">Standard flags: i g m u s</small>
+        </div>
+        <div class="checkbox">
+          <input id="casei" type="checkbox" checked />
+          <label for="casei">Case-insensitive</label>
+        </div>
+        <button type="submit" class="btn">Search</button>
+        <button id="clearSearch" type="button" class="btn btn-outline">Clear</button>
+      </form>
+
+      <div class="table-actions">
+        <label for="sortBy">Sort by</label>
+        <select id="sortBy">
+          <option value="date">Date</option>
+          <option value="title">Title</option>
+          <option value="duration">Duration</option>
+        </select>
+        <button id="sortDir" type="button" aria-pressed="false" class="btn btn-outline">Asc</button>
+      </div>
+
+      <div class="table-wrap" tabindex="0" aria-label="Records Table">
+        <table id="recordsTable">
+          <thead>
+            <tr>
+              <th scope="col">Title</th>
+              <th scope="col">Due Date</th>
+              <th scope="col">Duration</th>
+              <th scope="col">Tag</th>
+              <th scope="col">Updated</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="add" aria-labelledby="add-h" class="card">
+      <h2 id="add-h">Add / Edit</h2>
+      <form id="recordForm" novalidate>
+        <input type="hidden" id="recId" />
+        <div class="field">
+          <label for="title">Title</label>
+          <input id="title" name="title" required placeholder="e.g., Study: Algorithms Chapter 3" />
+          <small class="error" id="err-title" role="status" aria-live="polite"></small>
+        </div>
+        <div class="field">
+          <label for="dueDate">Due Date (YYYY-MM-DD)</label>
+          <input id="dueDate" name="dueDate" required placeholder="2025-10-25" />
+          <small class="error" id="err-date" role="status" aria-live="polite"></small>
+        </div>
+        <div class="field">
+          <label for="duration">Duration (minutes)</label>
+          <input id="duration" name="duration" required inputmode="numeric" placeholder="90" />
+          <small class="error" id="err-duration" role="status" aria-live="polite"></small>
+        </div>
+        <div class="field">
+          <label for="tag">Tag (letters/spaces/hyphens)</label>
+          <input id="tag" name="tag" placeholder="study-session" />
+          <small class="error" id="err-tag" role="status" aria-live="polite"></small>
+        </div>
+        <div class="actions">
+          <button type="submit" id="saveBtn" class="btn">Save</button>
+          <button type="button" id="resetBtn" class="btn btn-outline">Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="settings" aria-labelledby="settings-h" class="card">
+      <h2 id="settings-h">Settings</h2>
+      <p>Units & conversions</p>
+      <div class="grid">
+        <div class="field">
+          <label for="unitBase">Base Unit</label>
+          <select id="unitBase">
+            <option value="minutes">Minutes</option>
+            <option value="hours">Hours</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="convMinutesPerHour">Minutes per Hour</label>
+          <input id="convMinutesPerHour" type="number" min="1" step="1" value="60" />
+        </div>
+      </div>
+
+      <div class="import-export">
+        <h3>Import / Export</h3>
+        <div class="row">
+          <button id="exportBtn" type="button" class="btn">Export JSON</button>
+          <input id="importFile" type="file" accept="application/json" />
+          <button id="importBtn" type="button" class="btn btn-outline">Import JSON</button>
+        </div>
+        <small id="importHelp">Import validates structure before saving.</small>
+      </div>
+    </section>
+  </main>
+
+  <footer role="contentinfo" class="site-footer">
+    <p>&copy; <span id="year"></span> Campus Life Planner</p>
+  </footer>
+
+  <script type="module" src="scripts/app.js"></script>
+</body>
+</html>
